@@ -1,15 +1,16 @@
 openapi: 3.1.0
 info:
-  # Do not change the title, if the title changes, the import paths will be broken
   title: Api
   version: 0.1.0
-  description: API specification
+  description: Demo Chair Tracking API
 servers:
   - url: /api
     description: Base API path
 tags:
   - name: health
     description: Health operations
+  - name: demos
+    description: Demo chair tracking operations
 paths:
   /healthz:
     get:
@@ -24,6 +25,155 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+
+  /demos:
+    get:
+      operationId: listDemos
+      tags: [demos]
+      summary: List all demo records
+      parameters:
+        - name: status
+          in: query
+          required: false
+          schema:
+            type: string
+            enum: [dispatched, with_client, return_initiated, received_back]
+        - name: clientName
+          in: query
+          required: false
+          schema:
+            type: string
+        - name: fromDate
+          in: query
+          required: false
+          schema:
+            type: string
+            format: date
+        - name: toDate
+          in: query
+          required: false
+          schema:
+            type: string
+            format: date
+      responses:
+        "200":
+          description: List of demo records
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Demo"
+    post:
+      operationId: createDemo
+      tags: [demos]
+      summary: Create a new demo record
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateDemoRequest"
+      responses:
+        "201":
+          description: Created demo record
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Demo"
+        "400":
+          description: Validation error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /demos/{id}:
+    get:
+      operationId: getDemo
+      tags: [demos]
+      summary: Get a demo record by ID
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Demo record
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Demo"
+        "404":
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+    patch:
+      operationId: updateDemo
+      tags: [demos]
+      summary: Update a demo record (status, notes, etc.)
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateDemoRequest"
+      responses:
+        "200":
+          description: Updated demo record
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Demo"
+        "404":
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+    delete:
+      operationId: deleteDemo
+      tags: [demos]
+      summary: Delete a demo record
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted successfully
+        "404":
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /demos/stats/summary:
+    get:
+      operationId: getDemoStats
+      tags: [demos]
+      summary: Get summary statistics for dashboard
+      responses:
+        "200":
+          description: Dashboard summary statistics
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DemoStats"
+
 components:
   schemas:
     HealthStatus:
@@ -34,3 +184,163 @@ components:
       required:
         - status
 
+    DemoStatus:
+      type: string
+      enum:
+        - dispatched
+        - with_client
+        - return_initiated
+        - received_back
+
+    Demo:
+      type: object
+      properties:
+        id:
+          type: integer
+        clientName:
+          type: string
+        contactPerson:
+          type: string
+        contactEmail:
+          type: string
+        contactPhone:
+          type: string
+        chairModel:
+          type: string
+        chairId:
+          type: string
+        dispatchDate:
+          type: string
+          format: date
+        expectedReturnDate:
+          type: string
+          format: date
+        actualReturnDate:
+          type: string
+          format: date
+          nullable: true
+        status:
+          $ref: "#/components/schemas/DemoStatus"
+        notes:
+          type: string
+          nullable: true
+        isOverdue:
+          type: boolean
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+      required:
+        - id
+        - clientName
+        - contactPerson
+        - contactEmail
+        - contactPhone
+        - chairModel
+        - chairId
+        - dispatchDate
+        - expectedReturnDate
+        - status
+        - isOverdue
+        - createdAt
+        - updatedAt
+
+    CreateDemoRequest:
+      type: object
+      properties:
+        clientName:
+          type: string
+        contactPerson:
+          type: string
+        contactEmail:
+          type: string
+        contactPhone:
+          type: string
+        chairModel:
+          type: string
+        chairId:
+          type: string
+        dispatchDate:
+          type: string
+          format: date
+        expectedReturnDate:
+          type: string
+          format: date
+        notes:
+          type: string
+          nullable: true
+      required:
+        - clientName
+        - contactPerson
+        - contactEmail
+        - contactPhone
+        - chairModel
+        - chairId
+        - dispatchDate
+        - expectedReturnDate
+
+    UpdateDemoRequest:
+      type: object
+      properties:
+        clientName:
+          type: string
+        contactPerson:
+          type: string
+        contactEmail:
+          type: string
+        contactPhone:
+          type: string
+        chairModel:
+          type: string
+        chairId:
+          type: string
+        dispatchDate:
+          type: string
+          format: date
+        expectedReturnDate:
+          type: string
+          format: date
+        actualReturnDate:
+          type: string
+          format: date
+          nullable: true
+        status:
+          $ref: "#/components/schemas/DemoStatus"
+        notes:
+          type: string
+          nullable: true
+
+    DemoStats:
+      type: object
+      properties:
+        total:
+          type: integer
+        dispatched:
+          type: integer
+        withClient:
+          type: integer
+        returnInitiated:
+          type: integer
+        receivedBack:
+          type: integer
+        overdue:
+          type: integer
+      required:
+        - total
+        - dispatched
+        - withClient
+        - returnInitiated
+        - receivedBack
+        - overdue
+
+    ErrorResponse:
+      type: object
+      properties:
+        error:
+          type: string
+        details:
+          type: string
+      required:
+        - error

@@ -1,0 +1,13 @@
+packages:
+  "date-fns": "For formatting and calculating dates cleanly"
+  "react-hook-form": "For robust form state management and validation"
+  "@hookform/resolvers": "For integrating Zod validation with react-hook-form"
+  "framer-motion": "For premium page transitions and micro-interactions"
+  "clsx": "Utility for constructing className strings conditionally"
+  "tailwind-merge": "Utility for merging tailwind classes safely"
+  "zod": "For strict schema validation on forms"
+
+notes:
+  - Using generated React Query hooks from @workspace/api-client-react
+  - Dates are handled as YYYY-MM-DD strings to match native input[type="date"] and API formats
+  - Built with a premium corporate aesthetic (Plus Jakarta Sans + Inter)
