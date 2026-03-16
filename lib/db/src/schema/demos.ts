@@ -13,7 +13,7 @@ export const demosTable = pgTable("demos", {
   id: serial("id").primaryKey(),
   clientName: text("client_name").notNull(),
   contactPerson: text("contact_person").notNull(),
-  contactEmail: text("contact_email").notNull(),
+  contactEmail: text("contact_email"),
   contactPhone: text("contact_phone").notNull(),
   chairModel: text("chair_model").notNull(),
   chairId: text("chair_id").notNull(),

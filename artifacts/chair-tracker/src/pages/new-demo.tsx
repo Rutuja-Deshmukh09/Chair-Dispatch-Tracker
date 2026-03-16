@@ -12,7 +12,6 @@ import { cn } from "@/lib/utils";
 const schema = z.object({
   clientName: z.string().min(1, "Client Name is required"),
   contactPerson: z.string().min(1, "Contact Person is required"),
-  contactEmail: z.string().email("Valid email is required"),
   contactPhone: z.string().min(1, "Phone number is required"),
   chairModel: z.string().min(1, "Chair Model is required"),
   chairId: z.string().min(1, "Chair ID/Serial is required"),
@@ -32,7 +31,7 @@ export default function NewDemo() {
     resolver: zodResolver(schema),
     defaultValues: {
       dispatchDate: new Date().toISOString().split('T')[0],
-      expectedReturnDate: new Date(Date.now() + 14 * 24 * 60 * 60 * 1000).toISOString().split('T')[0] // Default 2 weeks
+      expectedReturnDate: new Date(Date.now() + 14 * 24 * 60 * 60 * 1000).toISOString().split('T')[0],
     }
   });
 
@@ -83,7 +82,7 @@ export default function NewDemo() {
   );
 
   return (
-    <motion.div 
+    <motion.div
       initial={{ opacity: 0, y: 10 }}
       animate={{ opacity: 1, y: 0 }}
       className="max-w-4xl mx-auto space-y-6 pb-12"
@@ -108,7 +107,6 @@ export default function NewDemo() {
           <div className="p-6 grid grid-cols-1 md:grid-cols-2 gap-6">
             <InputField label="Client / Company Name" id="clientName" {...register("clientName")} error={errors.clientName} />
             <InputField label="Contact Person" id="contactPerson" {...register("contactPerson")} error={errors.contactPerson} />
-            <InputField label="Contact Email" id="contactEmail" type="email" {...register("contactEmail")} error={errors.contactEmail} />
             <InputField label="Contact Phone" id="contactPhone" type="tel" {...register("contactPhone")} error={errors.contactPhone} />
           </div>
         </div>

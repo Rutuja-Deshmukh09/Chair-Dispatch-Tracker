@@ -11,7 +11,6 @@ export interface Demo {
   id: number;
   clientName: string;
   contactPerson: string;
-  contactEmail: string;
   contactPhone: string;
   chairModel: string;
   chairId: string;

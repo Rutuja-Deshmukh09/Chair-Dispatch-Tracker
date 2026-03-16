@@ -9,8 +9,6 @@
 export interface DemoStats {
   total: number;
   dispatched: number;
-  withClient: number;
-  returnInitiated: number;
   receivedBack: number;
   overdue: number;
 }

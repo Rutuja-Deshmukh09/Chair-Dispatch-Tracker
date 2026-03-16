@@ -369,7 +369,7 @@ export function useGetDemo<
 }
 
 /**
- * @summary Update a demo record (status, notes, etc.)
+ * @summary Update a demo record
  */
 export const getUpdateDemoUrl = (id: number) => {
   return `/api/demos/${id}`;
@@ -433,7 +433,7 @@ export type UpdateDemoMutationBody = BodyType<UpdateDemoRequest>;
 export type UpdateDemoMutationError = ErrorType<ErrorResponse>;
 
 /**
- * @summary Update a demo record (status, notes, etc.)
+ * @summary Update a demo record
  */
 export const useUpdateDemo = <
   TError = ErrorType<ErrorResponse>,

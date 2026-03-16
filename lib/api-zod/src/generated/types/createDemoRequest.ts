@@ -9,7 +9,6 @@
 export interface CreateDemoRequest {
   clientName: string;
   contactPerson: string;
-  contactEmail: string;
   contactPhone: string;
   chairModel: string;
   chairId: string;

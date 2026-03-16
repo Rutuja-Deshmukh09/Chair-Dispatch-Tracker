@@ -11,8 +11,6 @@ import { cn } from "@/lib/utils";
 
 const ALL_STATUSES = [
   { id: 'dispatched', label: 'Dispatched', color: 'bg-blue-500' },
-  { id: 'with_client', label: 'With Client', color: 'bg-amber-500' },
-  { id: 'return_initiated', label: 'Return Initiated', color: 'bg-orange-500' },
   { id: 'received_back', label: 'Received Back', color: 'bg-emerald-500' },
 ];
 
@@ -24,14 +22,13 @@ export default function DemoDetail() {
   const { toast } = useToast();
 
   const { data: demo, isLoading } = useGetDemo(id);
-  
-  const [statusInput, setStatusInput] = useState<any>("");
+
+  const [statusInput, setStatusInput] = useState<string>("");
   const [actualReturnInput, setActualReturnInput] = useState(new Date().toISOString().split('T')[0]);
   const [notesInput, setNotesInput] = useState("");
   const [isEditingNotes, setIsEditingNotes] = useState(false);
 
-  // Initialize state once data loads
-  if (demo && !statusInput && statusInput !== demo.status) {
+  if (demo && !statusInput) {
     setStatusInput(demo.status);
     setNotesInput(demo.notes || "");
     if (demo.actualReturnDate) {
@@ -79,8 +76,8 @@ export default function DemoDetail() {
     update({
       id,
       data: {
-        status: statusInput,
-        actualReturnDate: statusInput === 'received_back' ? actualReturnInput : demo.actualReturnDate,
+        status: statusInput as any,
+        actualReturnDate: statusInput === 'received_back' ? actualReturnInput : undefined,
       }
     });
   };
@@ -98,11 +95,10 @@ export default function DemoDetail() {
     }
   };
 
-  // Calculate progress index for the visual bar
   const currentIndex = ALL_STATUSES.findIndex(s => s.id === demo.status);
 
   return (
-    <motion.div 
+    <motion.div
       initial={{ opacity: 0, y: 10 }}
       animate={{ opacity: 1, y: 0 }}
       className="max-w-5xl mx-auto space-y-8 pb-12"
@@ -123,8 +119,8 @@ export default function DemoDetail() {
             </p>
           </div>
         </div>
-        
-        <button 
+
+        <button
           onClick={handleDelete}
           disabled={isDeleting}
           className="flex items-center gap-2 text-destructive hover:bg-destructive/10 px-4 py-2 rounded-xl transition-colors self-start md:self-auto font-medium"
@@ -137,25 +133,21 @@ export default function DemoDetail() {
       {/* Visual Status Timeline */}
       <div className="bg-card p-8 rounded-3xl shadow-sm border">
         <h3 className="font-bold text-lg mb-8">Tracking Progress</h3>
-        <div className="relative">
-          {/* Background Track */}
-          <div className="absolute top-5 left-0 w-full h-1 bg-secondary rounded-full -z-10" />
-          {/* Active Track */}
-          <div 
-            className="absolute top-5 left-0 h-1 bg-primary rounded-full -z-10 transition-all duration-500 ease-in-out"
-            style={{ width: `${(currentIndex / (ALL_STATUSES.length - 1)) * 100}%` }}
+        <div className="relative max-w-xs mx-auto">
+          <div className="absolute top-5 left-0 w-full h-1 bg-secondary rounded-full" />
+          <div
+            className="absolute top-5 left-0 h-1 bg-primary rounded-full transition-all duration-500 ease-in-out"
+            style={{ width: `${currentIndex === 1 ? 100 : 0}%` }}
           />
-          
           <div className="flex justify-between relative">
             {ALL_STATUSES.map((status, index) => {
               const isCompleted = index <= currentIndex;
               const isCurrent = index === currentIndex;
-              
               return (
                 <div key={status.id} className="flex flex-col items-center gap-3">
                   <div className={cn(
                     "w-10 h-10 rounded-full flex items-center justify-center border-4 transition-all duration-300",
-                    isCompleted ? `${status.color} border-card text-white shadow-md shadow-${status.color}/30` : "bg-card border-secondary text-muted-foreground",
+                    isCompleted ? `${status.color} border-card text-white shadow-md` : "bg-card border-secondary text-muted-foreground",
                     isCurrent && "ring-4 ring-primary/20 scale-110"
                   )}>
                     {isCompleted ? <Check className="w-5 h-5" /> : <div className="w-3 h-3 rounded-full bg-secondary" />}
@@ -174,10 +166,9 @@ export default function DemoDetail() {
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-        
         {/* Info Column */}
         <div className="lg:col-span-2 space-y-8">
-          {/* Client Details Grid */}
+          {/* Client Details */}
           <div className="bg-card rounded-2xl shadow-sm border overflow-hidden">
             <div className="bg-secondary/30 p-5 border-b flex items-center gap-2">
               <Building2 className="w-5 h-5 text-primary" />
@@ -189,10 +180,6 @@ export default function DemoDetail() {
                 <p className="font-medium text-foreground text-lg">{demo.contactPerson}</p>
               </div>
               <div>
-                <p className="text-sm font-semibold text-muted-foreground mb-1">Email Address</p>
-                <a href={`mailto:${demo.contactEmail}`} className="font-medium text-primary hover:underline text-lg">{demo.contactEmail}</a>
-              </div>
-              <div>
                 <p className="text-sm font-semibold text-muted-foreground mb-1">Phone Number</p>
                 <a href={`tel:${demo.contactPhone}`} className="font-medium text-primary hover:underline text-lg">{demo.contactPhone}</a>
               </div>
@@ -201,7 +188,7 @@ export default function DemoDetail() {
 
           {/* Dates & Notes */}
           <div className="bg-card rounded-2xl shadow-sm border overflow-hidden">
-             <div className="bg-secondary/30 p-5 border-b flex items-center gap-2">
+            <div className="bg-secondary/30 p-5 border-b flex items-center gap-2">
               <Calendar className="w-5 h-5 text-primary" />
               <h2 className="font-bold text-lg">Timeline & Notes</h2>
             </div>
@@ -237,10 +224,10 @@ export default function DemoDetail() {
                     </button>
                   )}
                 </div>
-                
+
                 {isEditingNotes ? (
-                  <div className="space-y-3 animate-in fade-in zoom-in-95 duration-200">
-                    <textarea 
+                  <div className="space-y-3">
+                    <textarea
                       className="w-full min-h-[100px] p-4 rounded-xl border border-input focus:ring-2 focus:ring-primary/20 focus:border-primary outline-none resize-y bg-background"
                       value={notesInput}
                       onChange={e => setNotesInput(e.target.value)}
@@ -271,26 +258,25 @@ export default function DemoDetail() {
               <h3 className="font-bold text-xl mb-1 flex items-center gap-2">
                 <Clock className="w-5 h-5 text-primary" /> Manage Status
               </h3>
-              <p className="text-sm text-muted-foreground mb-6">Update the current location of this chair.</p>
-              
+              <p className="text-sm text-muted-foreground mb-6">Update the current status of this chair.</p>
+
               <div className="space-y-4">
                 <div>
                   <label className="text-sm font-semibold block mb-2 text-foreground">Current Status</label>
-                  <select 
+                  <select
                     value={statusInput}
                     onChange={(e) => setStatusInput(e.target.value)}
                     className="w-full px-4 py-3 rounded-xl border border-input bg-background focus:ring-2 focus:ring-primary/20 focus:border-primary outline-none appearance-none font-medium shadow-sm transition-all"
                   >
-                    {ALL_STATUSES.map(s => (
-                      <option key={s.id} value={s.id}>{s.label}</option>
-                    ))}
+                    <option value="dispatched">Dispatched</option>
+                    <option value="received_back">Received Back</option>
                   </select>
                 </div>
 
                 {statusInput === 'received_back' && (
-                  <div className="animate-in slide-in-from-top-2 fade-in duration-300">
+                  <div>
                     <label className="text-sm font-semibold block mb-2 text-foreground">Actual Return Date</label>
-                    <input 
+                    <input
                       type="date"
                       value={actualReturnInput}
                       onChange={e => setActualReturnInput(e.target.value)}
@@ -299,9 +285,9 @@ export default function DemoDetail() {
                   </div>
                 )}
 
-                <button 
+                <button
                   onClick={handleUpdateStatus}
-                  disabled={isUpdating || (statusInput === demo.status && (statusInput !== 'received_back' || actualReturnInput === demo.actualReturnDate))}
+                  disabled={isUpdating || (statusInput === demo.status && statusInput !== 'received_back')}
                   className="w-full py-3.5 rounded-xl font-bold bg-primary text-primary-foreground shadow-lg shadow-primary/25 hover:shadow-xl hover:-translate-y-0.5 disabled:opacity-50 disabled:cursor-not-allowed disabled:transform-none transition-all duration-200 mt-2"
                 >
                   {isUpdating ? "Updating..." : "Update Record"}
@@ -310,7 +296,6 @@ export default function DemoDetail() {
             </div>
           </div>
         </div>
-
       </div>
     </motion.div>
   );

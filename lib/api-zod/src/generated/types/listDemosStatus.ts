@@ -11,7 +11,5 @@ export type ListDemosStatus =
 
 export const ListDemosStatus = {
   dispatched: "dispatched",
-  with_client: "with_client",
-  return_initiated: "return_initiated",
   received_back: "received_back",
 } as const;

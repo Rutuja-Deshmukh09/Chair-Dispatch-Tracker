@@ -1,7 +1,7 @@
 import { useGetDemoStats, useListDemos } from "@workspace/api-client-react";
 import { Link } from "wouter";
 import { motion } from "framer-motion";
-import { Package, Truck, UserCheck, RefreshCcw, CheckCircle2, AlertTriangle, ArrowRight, PlusCircle, Armchair } from "lucide-react";
+import { Package, Truck, CheckCircle2, AlertTriangle, ArrowRight, PlusCircle, Armchair } from "lucide-react";
 import { StatusBadge } from "@/components/status-badge";
 import { format, parseISO } from "date-fns";
 
@@ -17,9 +17,8 @@ export default function Dashboard() {
   const statCards = [
     { label: "Total Tracked", value: stats?.total || 0, icon: Package, color: "text-blue-600", bg: "bg-blue-100" },
     { label: "Dispatched", value: stats?.dispatched || 0, icon: Truck, color: "text-indigo-600", bg: "bg-indigo-100" },
-    { label: "With Client", value: stats?.withClient || 0, icon: UserCheck, color: "text-amber-600", bg: "bg-amber-100" },
-    { label: "Return Initiated", value: stats?.returnInitiated || 0, icon: RefreshCcw, color: "text-orange-600", bg: "bg-orange-100" },
-    { label: "Received Back", value: stats?.receivedBack || 0, icon: CheckCircle2, color: "text-emerald-600", bg: "bg-emerald-100" },
+    { label: "Received Back", value: (stats as any)?.receivedBack || 0, icon: CheckCircle2, color: "text-emerald-600", bg: "bg-emerald-100" },
+    { label: "Overdue", value: stats?.overdue || 0, icon: AlertTriangle, color: "text-red-600", bg: "bg-red-100" },
   ];
 
   const container = {
@@ -56,7 +55,7 @@ export default function Dashboard() {
         variants={container}
         initial="hidden"
         animate="show"
-        className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-4"
+        className="grid grid-cols-2 md:grid-cols-4 gap-4"
       >
         {statCards.map((card, i) => (
           <motion.div key={i} variants={item} className="bg-card rounded-2xl p-5 shadow-lg shadow-black/5 border border-border/50 hover:shadow-xl hover:border-primary/20 transition-all duration-300 group">

@@ -37,7 +37,7 @@ paths:
           required: false
           schema:
             type: string
-            enum: [dispatched, with_client, return_initiated, received_back]
+            enum: [dispatched, received_back]
         - name: clientName
           in: query
           required: false
@@ -115,7 +115,7 @@ paths:
     patch:
       operationId: updateDemo
       tags: [demos]
-      summary: Update a demo record (status, notes, etc.)
+      summary: Update a demo record
       parameters:
         - name: id
           in: path
@@ -188,8 +188,6 @@ components:
       type: string
       enum:
         - dispatched
-        - with_client
-        - return_initiated
         - received_back
 
     Demo:
@@ -200,8 +198,6 @@ components:
         clientName:
           type: string
         contactPerson:
-          type: string
-        contactEmail:
           type: string
         contactPhone:
           type: string
@@ -236,7 +232,6 @@ components:
         - id
         - clientName
         - contactPerson
-        - contactEmail
         - contactPhone
         - chairModel
         - chairId
@@ -253,8 +248,6 @@ components:
         clientName:
           type: string
         contactPerson:
-          type: string
-        contactEmail:
           type: string
         contactPhone:
           type: string
@@ -274,7 +267,6 @@ components:
       required:
         - clientName
         - contactPerson
-        - contactEmail
         - contactPhone
         - chairModel
         - chairId
@@ -287,8 +279,6 @@ components:
         clientName:
           type: string
         contactPerson:
-          type: string
-        contactEmail:
           type: string
         contactPhone:
           type: string
@@ -319,10 +309,6 @@ components:
           type: integer
         dispatched:
           type: integer
-        withClient:
-          type: integer
-        returnInitiated:
-          type: integer
         receivedBack:
           type: integer
         overdue:
@@ -330,8 +316,6 @@ components:
       required:
         - total
         - dispatched
-        - withClient
-        - returnInitiated
         - receivedBack
         - overdue
 

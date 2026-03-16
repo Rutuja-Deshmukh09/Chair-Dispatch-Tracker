@@ -2,8 +2,6 @@ import { Router, type IRouter } from "express";
 import { db, demosTable } from "@workspace/db";
 import { eq, and, gte, lte, sql } from "drizzle-orm";
 import {
-  CreateDemoBody,
-  UpdateDemoBody,
   GetDemoParams,
   UpdateDemoParams,
   DeleteDemoParams,
@@ -18,19 +16,23 @@ function isOverdue(expectedReturnDate: string, status: string): boolean {
   return expectedReturnDate < today;
 }
 
+function normalizeStatus(status: string): "dispatched" | "received_back" {
+  if (status === "received_back") return "received_back";
+  return "dispatched";
+}
+
 function formatDemo(demo: typeof demosTable.$inferSelect) {
   return {
     id: demo.id,
     clientName: demo.clientName,
     contactPerson: demo.contactPerson,
-    contactEmail: demo.contactEmail,
     contactPhone: demo.contactPhone,
     chairModel: demo.chairModel,
     chairId: demo.chairId,
     dispatchDate: demo.dispatchDate,
     expectedReturnDate: demo.expectedReturnDate,
     actualReturnDate: demo.actualReturnDate ?? null,
-    status: demo.status,
+    status: normalizeStatus(demo.status),
     notes: demo.notes ?? null,
     isOverdue: isOverdue(demo.expectedReturnDate, demo.status),
     createdAt: demo.createdAt.toISOString(),
@@ -44,9 +46,7 @@ router.get("/demos/stats/summary", async (_req, res) => {
     const today = new Date().toISOString().split("T")[0];
     const stats = {
       total: all.length,
-      dispatched: all.filter((d) => d.status === "dispatched").length,
-      withClient: all.filter((d) => d.status === "with_client").length,
-      returnInitiated: all.filter((d) => d.status === "return_initiated").length,
+      dispatched: all.filter((d) => d.status !== "received_back").length,
       receivedBack: all.filter((d) => d.status === "received_back").length,
       overdue: all.filter(
         (d) => d.status !== "received_back" && d.expectedReturnDate < today
@@ -54,7 +54,7 @@ router.get("/demos/stats/summary", async (_req, res) => {
     };
     res.json(stats);
   } catch (err) {
-    console.error(err);
+    console.error("Stats error:", String(err));
     res.status(500).json({ error: "Internal server error" });
   }
 });
@@ -64,9 +64,12 @@ router.get("/demos", async (req, res) => {
     const query = ListDemosQueryParams.parse(req.query);
     let conditions = [];
 
-    if (query.status) {
-      conditions.push(eq(demosTable.status, query.status));
+    if (query.status === "received_back") {
+      conditions.push(eq(demosTable.status, "received_back"));
+    } else if (query.status === "dispatched") {
+      conditions.push(sql`${demosTable.status} != 'received_back'`);
     }
+
     if (query.fromDate) {
       conditions.push(gte(demosTable.dispatchDate, query.fromDate));
     }
@@ -99,37 +102,36 @@ router.get("/demos", async (req, res) => {
 
     res.json(result);
   } catch (err) {
-    console.error(err);
+    console.error("List demos error:", String(err));
     res.status(500).json({ error: "Internal server error" });
   }
 });
 
 router.post("/demos", async (req, res) => {
   try {
-    const body = CreateDemoBody.parse(req.body);
+    const b = req.body;
+    if (!b.clientName || !b.contactPerson || !b.contactPhone || !b.chairModel || !b.chairId || !b.dispatchDate || !b.expectedReturnDate) {
+      res.status(400).json({ error: "Missing required fields" });
+      return;
+    }
     const [created] = await db
       .insert(demosTable)
       .values({
-        clientName: body.clientName,
-        contactPerson: body.contactPerson,
-        contactEmail: body.contactEmail,
-        contactPhone: body.contactPhone,
-        chairModel: body.chairModel,
-        chairId: body.chairId,
-        dispatchDate: body.dispatchDate,
-        expectedReturnDate: body.expectedReturnDate,
-        notes: body.notes ?? null,
+        clientName: String(b.clientName),
+        contactPerson: String(b.contactPerson),
+        contactPhone: String(b.contactPhone),
+        chairModel: String(b.chairModel),
+        chairId: String(b.chairId),
+        dispatchDate: String(b.dispatchDate),
+        expectedReturnDate: String(b.expectedReturnDate),
+        notes: b.notes ? String(b.notes) : null,
         status: "dispatched",
       })
       .returning();
     res.status(201).json(formatDemo(created));
-  } catch (err: unknown) {
-    console.error(err);
-    if (err && typeof err === "object" && "issues" in err) {
-      res.status(400).json({ error: "Validation error", details: String(err) });
-    } else {
-      res.status(500).json({ error: "Internal server error" });
-    }
+  } catch (err) {
+    console.error("Create demo error:", String(err));
+    res.status(500).json({ error: "Internal server error" });
   }
 });
 
@@ -146,7 +148,7 @@ router.get("/demos/:id", async (req, res) => {
     }
     res.json(formatDemo(demo));
   } catch (err) {
-    console.error(err);
+    console.error("Get demo error:", String(err));
     res.status(500).json({ error: "Internal server error" });
   }
 });
@@ -154,7 +156,7 @@ router.get("/demos/:id", async (req, res) => {
 router.patch("/demos/:id", async (req, res) => {
   try {
     const { id } = UpdateDemoParams.parse(req.params);
-    const body = UpdateDemoBody.parse(req.body);
+    const b = req.body;
 
     const [existing] = await db
       .select()
@@ -169,17 +171,19 @@ router.patch("/demos/:id", async (req, res) => {
       updatedAt: new Date(),
     };
 
-    if (body.clientName !== undefined) updateData.clientName = body.clientName;
-    if (body.contactPerson !== undefined) updateData.contactPerson = body.contactPerson;
-    if (body.contactEmail !== undefined) updateData.contactEmail = body.contactEmail;
-    if (body.contactPhone !== undefined) updateData.contactPhone = body.contactPhone;
-    if (body.chairModel !== undefined) updateData.chairModel = body.chairModel;
-    if (body.chairId !== undefined) updateData.chairId = body.chairId;
-    if (body.dispatchDate !== undefined) updateData.dispatchDate = body.dispatchDate;
-    if (body.expectedReturnDate !== undefined) updateData.expectedReturnDate = body.expectedReturnDate;
-    if (body.actualReturnDate !== undefined) updateData.actualReturnDate = body.actualReturnDate ?? null;
-    if (body.status !== undefined) updateData.status = body.status;
-    if (body.notes !== undefined) updateData.notes = body.notes ?? null;
+    if (b.clientName !== undefined) updateData.clientName = String(b.clientName);
+    if (b.contactPerson !== undefined) updateData.contactPerson = String(b.contactPerson);
+    if (b.contactPhone !== undefined) updateData.contactPhone = String(b.contactPhone);
+    if (b.chairModel !== undefined) updateData.chairModel = String(b.chairModel);
+    if (b.chairId !== undefined) updateData.chairId = String(b.chairId);
+    if (b.dispatchDate !== undefined) updateData.dispatchDate = String(b.dispatchDate);
+    if (b.expectedReturnDate !== undefined) updateData.expectedReturnDate = String(b.expectedReturnDate);
+    if (b.actualReturnDate !== undefined) updateData.actualReturnDate = b.actualReturnDate ? String(b.actualReturnDate) : null;
+    if (b.status !== undefined) {
+      const normalized = b.status === "received_back" ? "received_back" : "dispatched";
+      updateData.status = normalized as any;
+    }
+    if (b.notes !== undefined) updateData.notes = b.notes ? String(b.notes) : null;
 
     const [updated] = await db
       .update(demosTable)
@@ -189,7 +193,7 @@ router.patch("/demos/:id", async (req, res) => {
 
     res.json(formatDemo(updated));
   } catch (err) {
-    console.error(err);
+    console.error("Update demo error:", String(err));
     res.status(500).json({ error: "Internal server error" });
   }
 });
@@ -207,7 +211,7 @@ router.delete("/demos/:id", async (req, res) => {
     }
     res.status(204).send();
   } catch (err) {
-    console.error(err);
+    console.error("Delete demo error:", String(err));
     res.status(500).json({ error: "Internal server error" });
   }
 });

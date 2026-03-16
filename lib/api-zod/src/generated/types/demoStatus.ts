@@ -10,7 +10,5 @@ export type DemoStatus = (typeof DemoStatus)[keyof typeof DemoStatus];
 
 export const DemoStatus = {
   dispatched: "dispatched",
-  with_client: "with_client",
-  return_initiated: "return_initiated",
   received_back: "received_back",
 } as const;

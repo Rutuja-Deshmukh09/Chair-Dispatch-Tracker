@@ -10,7 +10,6 @@ import type { DemoStatus } from "./demoStatus";
 export interface UpdateDemoRequest {
   clientName?: string;
   contactPerson?: string;
-  contactEmail?: string;
   contactPhone?: string;
   chairModel?: string;
   chairId?: string;

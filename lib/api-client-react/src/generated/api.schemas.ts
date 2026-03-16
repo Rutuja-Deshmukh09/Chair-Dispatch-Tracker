@@ -13,8 +13,6 @@ export type DemoStatus = (typeof DemoStatus)[keyof typeof DemoStatus];
 
 export const DemoStatus = {
   dispatched: "dispatched",
-  with_client: "with_client",
-  return_initiated: "return_initiated",
   received_back: "received_back",
 } as const;
 
@@ -22,7 +20,6 @@ export interface Demo {
   id: number;
   clientName: string;
   contactPerson: string;
-  contactEmail: string;
   contactPhone: string;
   chairModel: string;
   chairId: string;
@@ -39,7 +36,6 @@ export interface Demo {
 export interface CreateDemoRequest {
   clientName: string;
   contactPerson: string;
-  contactEmail: string;
   contactPhone: string;
   chairModel: string;
   chairId: string;
@@ -51,7 +47,6 @@ export interface CreateDemoRequest {
 export interface UpdateDemoRequest {
   clientName?: string;
   contactPerson?: string;
-  contactEmail?: string;
   contactPhone?: string;
   chairModel?: string;
   chairId?: string;
@@ -65,8 +60,6 @@ export interface UpdateDemoRequest {
 export interface DemoStats {
   total: number;
   dispatched: number;
-  withClient: number;
-  returnInitiated: number;
   receivedBack: number;
   overdue: number;
 }
@@ -88,7 +81,5 @@ export type ListDemosStatus =
 
 export const ListDemosStatus = {
   dispatched: "dispatched",
-  with_client: "with_client",
-  return_initiated: "return_initiated",
   received_back: "received_back",
 } as const;

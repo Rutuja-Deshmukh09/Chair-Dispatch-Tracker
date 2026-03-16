@@ -51,8 +51,6 @@ export default function Demos() {
             >
               <option value="">All Statuses</option>
               <option value="dispatched">Dispatched</option>
-              <option value="with_client">With Client</option>
-              <option value="return_initiated">Return Initiated</option>
               <option value="received_back">Received Back</option>
             </select>
           </div>

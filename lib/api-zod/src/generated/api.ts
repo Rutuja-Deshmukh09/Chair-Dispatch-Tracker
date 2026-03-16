@@ -19,9 +19,7 @@ export const HealthCheckResponse = zod.object({
  * @summary List all demo records
  */
 export const ListDemosQueryParams = zod.object({
-  status: zod
-    .enum(["dispatched", "with_client", "return_initiated", "received_back"])
-    .optional(),
+  status: zod.enum(["dispatched", "received_back"]).optional(),
   clientName: zod.coerce.string().optional(),
   fromDate: zod.date().optional(),
   toDate: zod.date().optional(),
@@ -31,19 +29,13 @@ export const ListDemosResponseItem = zod.object({
   id: zod.number(),
   clientName: zod.string(),
   contactPerson: zod.string(),
-  contactEmail: zod.string(),
   contactPhone: zod.string(),
   chairModel: zod.string(),
   chairId: zod.string(),
   dispatchDate: zod.date(),
   expectedReturnDate: zod.date(),
   actualReturnDate: zod.date().nullish(),
-  status: zod.enum([
-    "dispatched",
-    "with_client",
-    "return_initiated",
-    "received_back",
-  ]),
+  status: zod.enum(["dispatched", "received_back"]),
   notes: zod.string().nullish(),
   isOverdue: zod.boolean(),
   createdAt: zod.date(),
@@ -57,7 +49,6 @@ export const ListDemosResponse = zod.array(ListDemosResponseItem);
 export const CreateDemoBody = zod.object({
   clientName: zod.string(),
   contactPerson: zod.string(),
-  contactEmail: zod.string(),
   contactPhone: zod.string(),
   chairModel: zod.string(),
   chairId: zod.string(),
@@ -77,19 +68,13 @@ export const GetDemoResponse = zod.object({
   id: zod.number(),
   clientName: zod.string(),
   contactPerson: zod.string(),
-  contactEmail: zod.string(),
   contactPhone: zod.string(),
   chairModel: zod.string(),
   chairId: zod.string(),
   dispatchDate: zod.date(),
   expectedReturnDate: zod.date(),
   actualReturnDate: zod.date().nullish(),
-  status: zod.enum([
-    "dispatched",
-    "with_client",
-    "return_initiated",
-    "received_back",
-  ]),
+  status: zod.enum(["dispatched", "received_back"]),
   notes: zod.string().nullish(),
   isOverdue: zod.boolean(),
   createdAt: zod.date(),
@@ -97,7 +82,7 @@ export const GetDemoResponse = zod.object({
 });
 
 /**
- * @summary Update a demo record (status, notes, etc.)
+ * @summary Update a demo record
  */
 export const UpdateDemoParams = zod.object({
   id: zod.coerce.number(),
@@ -106,16 +91,13 @@ export const UpdateDemoParams = zod.object({
 export const UpdateDemoBody = zod.object({
   clientName: zod.string().optional(),
   contactPerson: zod.string().optional(),
-  contactEmail: zod.string().optional(),
   contactPhone: zod.string().optional(),
   chairModel: zod.string().optional(),
   chairId: zod.string().optional(),
   dispatchDate: zod.date().optional(),
   expectedReturnDate: zod.date().optional(),
   actualReturnDate: zod.date().nullish(),
-  status: zod
-    .enum(["dispatched", "with_client", "return_initiated", "received_back"])
-    .optional(),
+  status: zod.enum(["dispatched", "received_back"]).optional(),
   notes: zod.string().nullish(),
 });
 
@@ -123,19 +105,13 @@ export const UpdateDemoResponse = zod.object({
   id: zod.number(),
   clientName: zod.string(),
   contactPerson: zod.string(),
-  contactEmail: zod.string(),
   contactPhone: zod.string(),
   chairModel: zod.string(),
   chairId: zod.string(),
   dispatchDate: zod.date(),
   expectedReturnDate: zod.date(),
   actualReturnDate: zod.date().nullish(),
-  status: zod.enum([
-    "dispatched",
-    "with_client",
-    "return_initiated",
-    "received_back",
-  ]),
+  status: zod.enum(["dispatched", "received_back"]),
   notes: zod.string().nullish(),
   isOverdue: zod.boolean(),
   createdAt: zod.date(),
@@ -155,8 +131,6 @@ export const DeleteDemoParams = zod.object({
 export const GetDemoStatsResponse = zod.object({
   total: zod.number(),
   dispatched: zod.number(),
-  withClient: zod.number(),
-  returnInitiated: zod.number(),
   receivedBack: zod.number(),
   overdue: zod.number(),
 });
