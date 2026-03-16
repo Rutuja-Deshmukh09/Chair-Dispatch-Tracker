@@ -15,6 +15,7 @@ export const demosTable = pgTable("demos", {
   contactPerson: text("contact_person").notNull(),
   contactEmail: text("contact_email"),
   contactPhone: text("contact_phone").notNull(),
+  address: text("address"),
   chairModel: text("chair_model").notNull(),
   chairId: text("chair_id").notNull(),
   dispatchDate: date("dispatch_date").notNull(),

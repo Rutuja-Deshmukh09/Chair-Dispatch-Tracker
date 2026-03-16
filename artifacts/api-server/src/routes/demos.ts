@@ -27,6 +27,7 @@ function formatDemo(demo: typeof demosTable.$inferSelect) {
     clientName: demo.clientName,
     contactPerson: demo.contactPerson,
     contactPhone: demo.contactPhone,
+    address: demo.address ?? null,
     chairModel: demo.chairModel,
     chairId: demo.chairId,
     dispatchDate: demo.dispatchDate,
@@ -120,6 +121,7 @@ router.post("/demos", async (req, res) => {
         clientName: String(b.clientName),
         contactPerson: String(b.contactPerson),
         contactPhone: String(b.contactPhone),
+        address: b.address ? String(b.address) : null,
         chairModel: String(b.chairModel),
         chairId: String(b.chairId),
         dispatchDate: String(b.dispatchDate),
@@ -174,6 +176,7 @@ router.patch("/demos/:id", async (req, res) => {
     if (b.clientName !== undefined) updateData.clientName = String(b.clientName);
     if (b.contactPerson !== undefined) updateData.contactPerson = String(b.contactPerson);
     if (b.contactPhone !== undefined) updateData.contactPhone = String(b.contactPhone);
+    if (b.address !== undefined) updateData.address = b.address ? String(b.address) : null;
     if (b.chairModel !== undefined) updateData.chairModel = String(b.chairModel);
     if (b.chairId !== undefined) updateData.chairId = String(b.chairId);
     if (b.dispatchDate !== undefined) updateData.dispatchDate = String(b.dispatchDate);

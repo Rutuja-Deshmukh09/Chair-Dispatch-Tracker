@@ -13,6 +13,7 @@ const schema = z.object({
   clientName: z.string().min(1, "Client Name is required"),
   contactPerson: z.string().min(1, "Contact Person is required"),
   contactPhone: z.string().min(1, "Phone number is required"),
+  address: z.string().optional(),
   chairModel: z.string().min(1, "Chair Model is required"),
   chairId: z.string().min(1, "Chair ID/Serial is required"),
   dispatchDate: z.string().min(1, "Dispatch Date is required"),
@@ -104,10 +105,22 @@ export default function NewDemo() {
             <Building2 className="w-5 h-5 text-primary" />
             <h2 className="font-bold text-lg">Client Information</h2>
           </div>
-          <div className="p-6 grid grid-cols-1 md:grid-cols-2 gap-6">
-            <InputField label="Client / Company Name" id="clientName" {...register("clientName")} error={errors.clientName} />
-            <InputField label="Contact Person" id="contactPerson" {...register("contactPerson")} error={errors.contactPerson} />
-            <InputField label="Contact Phone" id="contactPhone" type="tel" {...register("contactPhone")} error={errors.contactPhone} />
+          <div className="p-6 space-y-6">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+              <InputField label="Client / Company Name" id="clientName" {...register("clientName")} error={errors.clientName} />
+              <InputField label="Contact Person" id="contactPerson" {...register("contactPerson")} error={errors.contactPerson} />
+              <InputField label="Contact Phone" id="contactPhone" type="tel" {...register("contactPhone")} error={errors.contactPhone} />
+            </div>
+            <div className="space-y-2">
+              <label htmlFor="address" className="text-sm font-semibold text-foreground">Address</label>
+              <textarea
+                id="address"
+                rows={3}
+                className="w-full rounded-xl border border-input bg-background px-4 py-3 transition-all outline-none focus:border-primary focus:ring-2 focus:ring-primary/20 resize-none"
+                placeholder="Client site address..."
+                {...register("address")}
+              />
+            </div>
           </div>
         </div>
 

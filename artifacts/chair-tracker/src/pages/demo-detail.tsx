@@ -174,15 +174,23 @@ export default function DemoDetail() {
               <Building2 className="w-5 h-5 text-primary" />
               <h2 className="font-bold text-lg">Contact Information</h2>
             </div>
-            <div className="p-6 grid grid-cols-1 sm:grid-cols-2 gap-y-6 gap-x-12">
-              <div>
-                <p className="text-sm font-semibold text-muted-foreground mb-1">Contact Person</p>
-                <p className="font-medium text-foreground text-lg">{demo.contactPerson}</p>
+            <div className="p-6 space-y-5">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-y-5 gap-x-12">
+                <div>
+                  <p className="text-sm font-semibold text-muted-foreground mb-1">Contact Person</p>
+                  <p className="font-medium text-foreground text-lg">{demo.contactPerson}</p>
+                </div>
+                <div>
+                  <p className="text-sm font-semibold text-muted-foreground mb-1">Phone Number</p>
+                  <a href={`tel:${demo.contactPhone}`} className="font-medium text-primary hover:underline text-lg">{demo.contactPhone}</a>
+                </div>
               </div>
-              <div>
-                <p className="text-sm font-semibold text-muted-foreground mb-1">Phone Number</p>
-                <a href={`tel:${demo.contactPhone}`} className="font-medium text-primary hover:underline text-lg">{demo.contactPhone}</a>
-              </div>
+              {(demo as any).address && (
+                <div className="pt-4 border-t">
+                  <p className="text-sm font-semibold text-muted-foreground mb-1">Address</p>
+                  <p className="font-medium text-foreground whitespace-pre-line">{(demo as any).address}</p>
+                </div>
+              )}
             </div>
           </div>
 
